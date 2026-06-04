@@ -1,0 +1,110 @@
+-- create extension if not exists "pgcrypto";
+
+-- -- Users
+-- create table if not exists users (
+--   id text primary key,
+--   name text not null,
+--   email text not null unique,
+--   password_hash text,
+--   profile_picture text,
+--   role text not null default 'user',
+--   created_at timestamptz not null default now(),
+--   updated_at timestamptz not null default now()
+-- );
+
+-- -- Meetings
+-- create table if not exists meetings (
+--   id text primary key,
+--   user_id text references users(id) on delete set null,
+--   title text,
+--   meeting_date timestamptz,
+--   duration_minutes integer,
+--   status text not null default 'completed',
+--   transcript_url text,
+--   transcript text,
+--   cleaned_transcript text,
+--   summary text,
+--   sentiment_score numeric(5,2),
+--   created_at timestamptz not null default now(),
+--   updated_at timestamptz not null default now()
+-- );
+
+-- -- Participants
+-- create table if not exists participants (
+--   id text primary key,
+--   meeting_id text not null references meetings(id) on delete cascade,
+--   name text not null,
+--   email text,
+--   speaking_time_minutes integer,
+--   sentiment_score numeric(5,2)
+-- );
+
+-- -- Summaries
+-- create table if not exists summaries (
+--   id text primary key,
+--   meeting_id text not null references meetings(id) on delete cascade,
+--   executive_summary text not null,
+--   detailed_summary text,
+--   key_points jsonb not null default '[]'::jsonb,
+--   generated_at timestamptz not null default now()
+-- );
+
+-- -- Action items
+-- create table if not exists action_items (
+--   id text primary key,
+--   meeting_id text not null references meetings(id) on delete cascade,
+--   assignee text,
+--   task_description text not null,
+--   deadline date,
+--   priority text not null default 'medium',
+--   status text not null default 'pending',
+--   created_at timestamptz not null default now()
+-- );
+
+-- -- Decisions
+-- create table if not exists decisions (
+--   id text primary key,
+--   meeting_id text not null references meetings(id) on delete cascade,
+--   decision_text text not null,
+--   confidence_score numeric(5,2),
+--   created_at timestamptz not null default now()
+-- );
+
+-- -- Deadlines
+-- create table if not exists deadlines (
+--   id text primary key,
+--   meeting_id text not null references meetings(id) on delete cascade,
+--   title text not null,
+--   owner text,
+--   due_date date,
+--   status text not null default 'pending'
+-- );
+
+-- -- Follow-up emails
+-- create table if not exists followup_emails (
+--   id text primary key,
+--   meeting_id text not null references meetings(id) on delete cascade,
+--   subject text not null,
+--   body text not null,
+--   generated_at timestamptz not null default now()
+-- );
+
+-- -- Meeting files
+-- create table if not exists meeting_files (
+--   id text primary key,
+--   meeting_id text not null references meetings(id) on delete cascade,
+--   file_name text not null,
+--   file_type text not null,
+--   file_url text not null,
+--   uploaded_at timestamptz not null default now()
+-- );
+
+-- create index if not exists idx_meetings_created_at on meetings (created_at desc);
+-- create index if not exists idx_meetings_user_id on meetings (user_id);
+-- create index if not exists idx_participants_meeting_id on participants (meeting_id);
+-- create index if not exists idx_summaries_meeting_id on summaries (meeting_id);
+-- create index if not exists idx_action_items_meeting_id on action_items (meeting_id);
+-- create index if not exists idx_decisions_meeting_id on decisions (meeting_id);
+-- create index if not exists idx_deadlines_meeting_id on deadlines (meeting_id);
+-- create index if not exists idx_followup_emails_meeting_id on followup_emails (meeting_id);
+-- create index if not exists idx_meeting_files_meeting_id on meeting_files (meeting_id);
